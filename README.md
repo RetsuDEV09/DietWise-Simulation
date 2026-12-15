@@ -11,24 +11,48 @@ Features include adjustable gram amounts, plate challenges, an English/Filipino 
 
 ## Run with Django
 
-From the repository root, enter the Django project folder and prepare its local database:
+From the repository root, set the allowed hosts for your computer and phone. Replace `192.168.100.129` if your computer's Wi-Fi IPv4 address changes.
 
-```bash
-cd myproject
-python manage.py migrate
-python manage.py runserver
+In PowerShell:
+
+```powershell
+$env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,192.168.100.129"
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Stop the server with `Ctrl+C`.
+Or in Git Bash:
 
-The Django homepage serves the existing DietWise interface. The meal simulation still stores its data in the browser.
+```bash
+export DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1,192.168.100.129"
+```
+
+The repository-root `manage.py` forwards Django commands to the project folder. Run these from the repository root.
+
+In PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+```
+
+In Git Bash:
+
+```bash
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+./.venv/Scripts/python.exe manage.py migrate
+./.venv/Scripts/python.exe manage.py runserver 0.0.0.0:8000
+```
+
+On the computer, open [http://127.0.0.1:8000](http://127.0.0.1:8000). To use it from a phone, open `http://<computer-wi-fi-ip>:8000` while both devices are on the same Wi-Fi. Stop the server with `Ctrl+C`.
+
+The Django homepage serves the DietWise interface. Meal simulation data stays in the browser.
 
 ## Run without Django
 
-From the repository root, you can also use the original Python static file server:
+From the repository root, you can use the Python static file server:
 
 ```bash
 python main.py
 ```
 
-Then open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) on the computer. On a phone connected to the same Wi-Fi, open `http://<computer-wi-fi-ip>:8000`. The server listens on the local network by default; use `python main.py --host 127.0.0.1` to restrict it to the computer.

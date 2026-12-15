@@ -27,6 +27,12 @@ const groups = [
   { id: 'protein', name: 'Protein-rich foods', short: 'Protein', target: 16.7, color: '#d78774' }
 ];
 
+const sampleMeals = [
+  { id: 'balanced', name: 'Balanced starter', portions: { carrots: 100, banana: 50, rice: 100, fish: 50 } },
+  { id: 'plant-forward', name: 'Plant-forward plate', portions: { pechay: 70, squash: 50, papaya: 50, rice: 80, monggo: 50 } },
+  { id: 'grain-heavy', name: 'Grain-heavy plate', portions: { rice: 150, corn: 50, chicken: 50, papaya: 50 } }
+];
+
 const filipinoTranslations = {
   'healthy diet simulator': 'simulator ng masustansyang pagkain',
   'WORKSPACE': 'LUGAR NG GAWAIN',
@@ -177,7 +183,71 @@ const filipinoTranslations = {
   'Explore the balance': 'Tuklasin ang balanse',
   'Your plate, food-group mix, and estimated nutrition totals update as you choose foods. Select Analyze my meal to compare your plate with this activity\'s example distribution.': 'Nagbabago ang plato, halo ng mga grupo, at tinatayang nutrisyon habang pumipili ka. Piliin ang Suriin ang aking pagkain para ihambing ang plato sa halimbawang hatian.',
   'Try another combination': 'Sumubok ng ibang kombinasyon',
+  'Choose one of the three goals in Challenge mode, then build or adjust your plate in Meal simulator. Progress updates automatically.': 'Pumili ng isa sa tatlong layunin sa Mode ng hamon, pagkatapos ay bumuo o mag-ayos ng plato sa Simulator ng pagkain. Awtomatikong nagbabago ang progreso.',
+  'Balance the food groups: reach at least 80 out of 100.': 'Balansehin ang mga grupo ng pagkain: umabot ng hindi bababa sa 80 sa 100.',
+  'Try different foods: select four or more different foods.': 'Sumubok ng iba-ibang pagkain: pumili ng apat o higit pang magkakaibang pagkain.',
+  'Explore all four groups: include at least one food from vegetables, fruits, grains, and protein-rich foods.': 'Tuklasin ang apat na grupo: magsama ng kahit isang pagkain mula sa gulay, prutas, butil, at pagkaing may protina.',
+  'The progress bar shows how close you are. A completion message appears when you meet the goal.': 'Ipinapakita ng progress bar kung gaano ka na kalapit. Lalabas ang mensahe ng pagkumpleto kapag naabot mo ang layunin.',
   'Change food amounts in grams to see how the score and nutrition estimates respond. Use Reset to clear the plate. Your plate and water count are saved in this browser.': 'Baguhin ang dami ng pagkain sa gramo para makita ang epekto sa iskor at nutrisyon. Gamitin ang I-reset para linisin ang plato. Naka-save sa browser na ito ang plato at bilang ng tubig.',
+  'TRY AN EXAMPLE': 'SUMUBOK NG HALIMBAWA',
+  'Sample meals': 'Mga halimbawang putahe',
+  'Load an example plate, then adjust it in the simulator. Loading a sample replaces the foods currently on your plate.': 'Mag-load ng halimbawang plato at baguhin ito sa simulator. Papalitan ng sample ang mga pagkaing kasalukuyang nasa plato mo.',
+  'Choose a sample meal': 'Pumili ng halimbawang putahe',
+  'Choose a selected food': 'Pumili ng pagkaing nasa plato',
+  'Choose a replacement': 'Pumili ng ipapalit',
+  'Balanced starter': 'Balanseng panimula',
+  'Plant-forward plate': 'Platang maraming pagkaing halaman',
+  'Grain-heavy plate': 'Platang maraming butil',
+  'Load sample': 'I-load ang sample',
+  'Sample meal loaded onto your plate.': 'Na-load na sa plato mo ang halimbawang putahe.',
+  'LEARN BY SWAPPING': 'MATUTO SA PAGPAPALIT',
+  'Food swap activity': 'Gawain sa pagpapalit ng pagkain',
+  'Choose a food on your plate and replace it with another food from the same group. The portion amount stays the same. If you have not saved a Before plate, the activity saves one automatically before the swap.': 'Pumili ng pagkain sa plato at palitan ito ng ibang pagkain mula sa parehong grupo. Hindi magbabago ang dami nito. Kung wala ka pang na-save na unang plato, awtomatiko itong ise-save bago magpalit.',
+  'Food to replace': 'Pagkaing papalitan',
+  'Replacement food': 'Ipapalit na pagkain',
+  'Add foods to the plate first': 'Magdagdag muna ng pagkain sa plato',
+  'Choose a food to replace first': 'Pumili muna ng pagkaing papalitan',
+  'Swap food': 'Magpalit ng pagkain',
+  'Food swapped. The before-and-after comparison is updated.': 'Napaltan na ang pagkain. Na-update na ang paghahambing.',
+  'COMPARE YOUR PLATE': 'IHAMBING ANG IYONG PLATO',
+  'Before-and-after comparison': 'Paghahambing ng bago at pagkatapos',
+  'Set current plate as Before': 'Itakda ang kasalukuyang plato bilang Bago',
+  'Clear comparison': 'I-clear ang paghahambing',
+  'Save your current plate as Before, then change portions or swap foods to compare the results.': 'I-save ang kasalukuyang plato bilang Bago, pagkatapos ay baguhin ang dami o magpalit ng pagkain upang makita ang pagkakaiba.',
+  'Add foods to your plate to start a comparison.': 'Magdagdag ng pagkain sa plato upang magsimula ng paghahambing.',
+  'Save the current plate as Before to compare it.': 'I-save ang kasalukuyang plato bilang Bago upang maihambing ito.',
+  'Comparison updated with the current plate.': 'Na-update ang paghahambing gamit ang kasalukuyang plato.',
+  'Before plate saved.': 'Na-save ang unang plato.',
+  'Comparison cleared.': 'Na-clear ang paghahambing.',
+  'Food group mix': 'Halo ng mga grupo ng pagkain',
+  'Group': 'Grupo',
+  'Before': 'Bago',
+  'Current': 'Kasalukuyan',
+  'Change': 'Pagbabago',
+  'Nutrient': 'Sustansya',
+  'Group changes are measured in percentage points (pp).': 'Sinusukat sa percentage points (pp) ang pagbabago sa mga grupo.',
+  'QUICK CHECK': 'MABILISANG PAGSUSULIT',
+  'Check what you learned': 'Subukan ang iyong natutuhan',
+  'Answer these three questions about the plate challenges.': 'Sagutin ang tatlong tanong tungkol sa mga hamon sa pagbuo ng plato.',
+  '1. What score completes the balance challenge?': '1. Anong iskor ang kailangan upang makumpleto ang hamon sa balanse?',
+  '2. How many different foods complete the variety challenge?': '2. Ilang magkakaibang pagkain ang kailangan sa hamon ng sari-saring pagkain?',
+  '3. What do you need for the four-groups challenge?': '3. Ano ang kailangan sa hamon ng apat na grupo?',
+  '50 out of 100': '50 sa 100',
+  '80 out of 100': '80 sa 100',
+  '100 out of 100': '100 sa 100',
+  '2 foods': '2 pagkain',
+  '4 foods': '4 na pagkain',
+  '6 foods': '6 na pagkain',
+  'At least one food from each group': 'Kahit isang pagkain mula sa bawat grupo',
+  'Four foods from one group': 'Apat na pagkain mula sa iisang grupo',
+  'Foods from any two groups': 'Pagkain mula sa kahit dalawang grupo',
+  'Check answers': 'Suriin ang mga sagot',
+  'Try again': 'Subukan muli',
+  'Answer all three questions before checking.': 'Sagutin muna ang tatlong tanong bago suriin.',
+  'You got 0 of 3 correct. Review the guide and try again.': 'Wala kang tamang sagot sa 3 tanong. Balikan ang gabay at subukan muli.',
+  'You got 1 of 3 correct. Review the guide and try again.': 'May 1 kang tamang sagot sa 3 tanong. Balikan ang gabay at subukan muli.',
+  'You got 2 of 3 correct. Review the guide and try again.': 'May 2 kang tamang sagot sa 3 tanong. Balikan ang gabay at subukan muli.',
+  'You got 3 of 3 correct. Great job!': 'Tama ang lahat ng 3 sagot. Magaling!',
   'Nutrition totals are estimates scaled from food-composition entries per 100 g; variety and preparation affect actual values. The plate-balance score compares food-group weight shares with visual plate targets; it does not directly measure plate area. It is a learning aid, not a health or personalized nutrition assessment. Targets follow the adult Pinggang Pinoy guide: half fruits and vegetables, one-third grains, and one-sixth protein foods.': 'Tantiya ang kabuuang nutrisyon mula sa datos kada 100 g; nag-iiba ang halaga ayon sa uri at paghahanda. Inihahambing ng iskor ang bigat ng bawat grupo sa gabay ng Pinggang Pinoy. Kagamitang pampagkatuto ito, hindi pagsusuri sa kalusugan o personal na payo. Gabay para sa adulto: kalahati prutas at gulay, sangkatlo butil, at isang-anim na bahagi para sa protina.',
   'ABOUT NUTRITION': 'TUNGKOL SA NUTRISYON',
   'Nutrition, made simple': 'Simpleng paliwanag sa nutrisyon',
@@ -231,6 +301,7 @@ try {
 } catch { /* Use English if storage is unavailable. */ }
 
 const gramsByFood = Object.fromEntries(foods.map(food => [food.id, 0]));
+let comparisonBefore = null;
 const stateStorageKey = 'dietwise-state-v3';
 let waterCount = 0;
 let filter = 'all';
@@ -363,14 +434,14 @@ function applyLanguage() {
   });
 }
 
-const quantities = () => groups.map(group => foods.filter(food => food.group === group.id).reduce((sum, food) => sum + gramsByFood[food.id], 0));
-const nutritionTotals = () => foods.reduce((total, food) => {
-  Object.keys(total).forEach(key => { total[key] += food.nutrition[key] * gramsByFood[food.id] / 100; });
+const quantities = (meal = gramsByFood) => groups.map(group => foods.filter(food => food.group === group.id).reduce((sum, food) => sum + meal[food.id], 0));
+const nutritionTotals = (meal = gramsByFood) => foods.reduce((total, food) => {
+  Object.keys(total).forEach(key => { total[key] += food.nutrition[key] * meal[food.id] / 100; });
   return total;
 }, { energy: 0, protein: 0, fat: 0, carbs: 0, fiber: 0 });
 
-function getBalance() {
-  const totals = quantities();
+function getBalance(meal = gramsByFood) {
+  const totals = quantities(meal);
   const total = totals.reduce((sum, amount) => sum + amount, 0);
   const actual = total ? totals.map(amount => amount / total * 100) : groups.map(() => 0);
   // Divide the total absolute percentage gap by 200 so a perfect target match is 100.
@@ -433,6 +504,89 @@ function renderNutrition() {
   $('#nutrition-carbs').textContent = `${totals.carbs.toFixed(1)} g`;
   $('#nutrition-fat').textContent = `${totals.fat.toFixed(1)} g`;
   $('#nutrition-fiber').textContent = `${totals.fiber.toFixed(1)} g`;
+}
+
+function addSelectOption(select, value, label) {
+  const option = document.createElement('option');
+  option.value = value;
+  option.textContent = label;
+  select.append(option);
+}
+
+function renderFoodSwap() {
+  const sourceSelect = $('#food-swap-source');
+  const targetSelect = $('#food-swap-target');
+  const previousSource = sourceSelect.value;
+  const previousTarget = targetSelect.value;
+  const selectedFoods = foods.filter(food => gramsByFood[food.id] > 0);
+
+  sourceSelect.replaceChildren();
+  addSelectOption(sourceSelect, '', selectedFoods.length ? translateText('Choose a selected food') : translateText('Add foods to the plate first'));
+  selectedFoods.forEach(food => addSelectOption(sourceSelect, food.id, translateText(food.name)));
+  sourceSelect.value = selectedFoods.some(food => food.id === previousSource) ? previousSource : (selectedFoods[0]?.id || '');
+
+  const sourceFood = foodById(sourceSelect.value);
+  const replacements = sourceFood ? foods.filter(food => food.group === sourceFood.group && food.id !== sourceFood.id) : [];
+  targetSelect.replaceChildren();
+  addSelectOption(targetSelect, '', sourceFood ? translateText('Choose a replacement') : translateText('Choose a food to replace first'));
+  replacements.forEach(food => addSelectOption(targetSelect, food.id, translateText(food.name)));
+  targetSelect.value = replacements.some(food => food.id === previousTarget) ? previousTarget : '';
+  targetSelect.disabled = !replacements.length;
+  $('#swap-food-button').disabled = !sourceFood || !targetSelect.value;
+}
+
+function formatDifference(value, unit, digits = 1) {
+  const rounded = Number(value.toFixed(digits));
+  const sign = rounded > 0 ? '+' : '';
+  return sign + rounded.toFixed(digits) + ' ' + unit;
+}
+
+function renderComparison() {
+  const current = getBalance();
+  const saveButton = $('#save-before-button');
+  const clearButton = $('#clear-comparison-button');
+  const output = $('#comparison-output');
+  saveButton.disabled = current.total === 0;
+  clearButton.disabled = !comparisonBefore;
+
+  if (!comparisonBefore) {
+    $('#comparison-status').textContent = current.total
+      ? translateText('Save the current plate as Before to compare it.')
+      : translateText('Add foods to your plate to start a comparison.');
+    output.hidden = true;
+    return;
+  }
+
+  $('#comparison-status').textContent = translateText('Comparison updated with the current plate.');
+  output.hidden = false;
+  const before = getBalance(comparisonBefore);
+  $('#comparison-groups').innerHTML = groups.map((group, index) => {
+    const beforePercent = before.actual[index];
+    const currentPercent = current.actual[index];
+    return `<tr><th scope="row">${translateText(group.name)}</th><td>${beforePercent.toFixed(1)}%</td><td>${currentPercent.toFixed(1)}%</td><td>${formatDifference(currentPercent - beforePercent, 'pp')}</td></tr>`;
+  }).join('');
+
+  const beforeNutrition = nutritionTotals(comparisonBefore);
+  const currentNutrition = nutritionTotals();
+  const nutrients = [
+    { label: 'Energy', key: 'energy', unit: 'kcal', digits: 0 },
+    { label: 'Protein', key: 'protein', unit: 'g', digits: 1 },
+    { label: 'Carbohydrates', key: 'carbs', unit: 'g', digits: 1 },
+    { label: 'Fat', key: 'fat', unit: 'g', digits: 1 },
+    { label: 'Fiber', key: 'fiber', unit: 'g', digits: 1 }
+  ];
+  $('#comparison-nutrition').innerHTML = nutrients.map(nutrient => {
+    const beforeValue = beforeNutrition[nutrient.key];
+    const currentValue = currentNutrition[nutrient.key];
+    const format = value => value.toFixed(nutrient.digits) + ' ' + nutrient.unit;
+    return `<tr><th scope="row">${translateText(nutrient.label)}</th><td>${format(beforeValue)}</td><td>${format(currentValue)}</td><td>${formatDifference(currentValue - beforeValue, nutrient.unit, nutrient.digits)}</td></tr>`;
+  }).join('');
+}
+
+function renderMealTools() {
+  $('#load-sample-button').disabled = !$('#sample-meal-select').value;
+  renderFoodSwap();
+  renderComparison();
 }
 
 function renderResults() {
@@ -542,6 +696,7 @@ function render() {
   renderFoodList();
   renderOverview();
   renderNutrition();
+  renderMealTools();
   renderResults();
   renderChallenge();
   renderResultCard();
@@ -580,6 +735,7 @@ $('#food-list').addEventListener('change', event => {
   // Update the rest of the simulator without replacing the focused input row.
   renderOverview();
   renderNutrition();
+  renderMealTools();
   renderResults();
   renderChallenge();
   renderResultCard();
@@ -606,6 +762,65 @@ $('#food-search').addEventListener('input', event => {
   searchTerm = event.target.value.trim().toLowerCase();
   renderFoodList();
   applyLanguage();
+});
+
+$('#sample-meal-select').addEventListener('change', () => {
+  $('#load-sample-button').disabled = !$('#sample-meal-select').value;
+});
+
+$('#load-sample-button').addEventListener('click', () => {
+  const sample = sampleMeals.find(meal => meal.id === $('#sample-meal-select').value);
+  if (!sample) return;
+  Object.keys(gramsByFood).forEach(id => { gramsByFood[id] = sample.portions[id] || 0; });
+  saveState();
+  render();
+  showToast('Sample meal loaded onto your plate.');
+});
+
+$('#food-swap-source').addEventListener('change', () => renderFoodSwap());
+$('#food-swap-target').addEventListener('change', () => { $('#swap-food-button').disabled = !$('#food-swap-target').value; });
+$('#swap-food-button').addEventListener('click', () => {
+  const sourceId = $('#food-swap-source').value;
+  const targetId = $('#food-swap-target').value;
+  if (!sourceId || !targetId || foodById(sourceId).group !== foodById(targetId).group) return;
+  if (!comparisonBefore) comparisonBefore = { ...gramsByFood };
+  gramsByFood[targetId] += gramsByFood[sourceId];
+  gramsByFood[sourceId] = 0;
+  saveState();
+  render();
+  showToast('Food swapped. The before-and-after comparison is updated.');
+});
+
+$('#save-before-button').addEventListener('click', () => {
+  if (!getBalance().total) return;
+  comparisonBefore = { ...gramsByFood };
+  renderMealTools();
+  showToast('Before plate saved.');
+});
+
+$('#clear-comparison-button').addEventListener('click', () => {
+  comparisonBefore = null;
+  renderComparison();
+  showToast('Comparison cleared.');
+});
+
+$('#check-quiz-button').addEventListener('click', () => {
+  const answers = [
+    document.querySelector('input[name="quiz-balance"]:checked')?.value,
+    document.querySelector('input[name="quiz-variety"]:checked')?.value,
+    document.querySelector('input[name="quiz-groups"]:checked')?.value
+  ];
+  if (answers.some(answer => !answer)) {
+    $('#quiz-feedback').textContent = translateText('Answer all three questions before checking.');
+    return;
+  }
+  const correct = [answers[0] === '80', answers[1] === '4', answers[2] === 'one-each'].filter(Boolean).length;
+  $('#quiz-feedback').textContent = translateText(`You got ${correct} of 3 correct.${correct === 3 ? ' Great job!' : ' Review the guide and try again.'}`);
+});
+
+$('#reset-quiz-button').addEventListener('click', () => {
+  document.querySelectorAll('.quiz-question input').forEach(input => { input.checked = false; });
+  $('#quiz-feedback').textContent = '';
 });
 
 function buildShareSummary() {
@@ -664,6 +879,7 @@ document.querySelectorAll('.language-switch [data-language]').forEach(button => 
 
 $('#reset-button').addEventListener('click', () => {
   Object.keys(gramsByFood).forEach(id => gramsByFood[id] = 0);
+  comparisonBefore = null;
   saveState();
   analyzed = false;
   $('#result-status').textContent = 'Ready to analyze';

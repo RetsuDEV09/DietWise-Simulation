@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f6f8f5">
   <meta name="description" content="Build a meal and explore food group balance with the DietWise educational simulation.">
   <title>DietWise — Healthy Diet Simulation</title>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -91,6 +91,30 @@
               <p class="meal-disclaimer">A learning tool, not personalized nutrition advice.</p>
             </aside>
           </div>
+          <div class="meal-tools-grid">
+            <article class="panel meal-tool-card">
+              <div class="eyebrow">TRY AN EXAMPLE</div><h3>Sample meals</h3>
+              <p>Load an example plate, then adjust it in the simulator. Loading a sample replaces the foods currently on your plate.</p>
+              <div class="tool-control"><label for="sample-meal-select">Choose a sample meal</label><select id="sample-meal-select"><option value="">Choose a sample meal</option><option value="balanced">Balanced starter</option><option value="plant-forward">Plant-forward plate</option><option value="grain-heavy">Grain-heavy plate</option></select></div>
+              <button class="button button-secondary" id="load-sample-button" type="button" disabled>Load sample</button>
+            </article>
+            <article class="panel meal-tool-card">
+              <div class="eyebrow">LEARN BY SWAPPING</div><h3>Food swap activity</h3>
+              <p>Choose a food on your plate and replace it with another food from the same group. The portion amount stays the same. If you have not saved a Before plate, the activity saves one automatically before the swap.</p>
+              <div class="tool-control"><label for="food-swap-source">Food to replace</label><select id="food-swap-source"><option value="">Add foods to the plate first</option></select></div>
+              <div class="tool-control"><label for="food-swap-target">Replacement food</label><select id="food-swap-target" disabled><option value="">Choose a food to replace first</option></select></div>
+              <button class="button button-secondary" id="swap-food-button" type="button" disabled>Swap food</button>
+            </article>
+            <article class="panel meal-tool-card comparison-panel">
+              <div class="comparison-heading"><div><div class="eyebrow">COMPARE YOUR PLATE</div><h3>Before-and-after comparison</h3></div><div class="comparison-actions"><button class="button button-secondary" id="save-before-button" type="button" disabled>Set current plate as Before</button><button class="text-button" id="clear-comparison-button" type="button" disabled>Clear comparison</button></div></div>
+              <p class="comparison-intro">Save your current plate as Before, then change portions or swap foods to compare the results.</p>
+              <p class="comparison-status" id="comparison-status" role="status">Add foods to your plate to start a comparison.</p>
+              <div class="comparison-grid" id="comparison-output" hidden>
+                <div><h4>Food group mix</h4><div class="table-scroll"><table><thead><tr><th scope="col">Group</th><th scope="col">Before</th><th scope="col">Current</th><th scope="col">Change</th></tr></thead><tbody id="comparison-groups"></tbody></table></div><p class="comparison-note">Group changes are measured in percentage points (pp).</p></div>
+                <div><h4>Estimated nutrition</h4><div class="table-scroll"><table><thead><tr><th scope="col">Nutrient</th><th scope="col">Before</th><th scope="col">Current</th><th scope="col">Change</th></tr></thead><tbody id="comparison-nutrition"></tbody></table></div></div>
+              </div>
+            </article>
+          </div>
         </section>
 
         <section class="section-block challenge-section" id="challenge-mode" aria-labelledby="challenge-heading" data-panel="challenge-mode">
@@ -167,7 +191,17 @@
             <article class="guide-card"><span class="guide-step">01</span><h3>Build your plate</h3><p>Use the sidebar to switch panels. In Meal simulator, browse or filter foods, select <strong>Add 100 g</strong> to start, then enter an amount in grams or use + / - to adjust by 25 g. Search by food name to find an ingredient quickly.</p></article>
             <article class="guide-card"><span class="guide-step">02</span><h3>Explore the balance</h3><p>Your plate, food-group mix, and estimated nutrition totals update as you choose foods. Select <strong>Analyze my meal</strong> to compare your plate with this activity’s example distribution.</p></article>
             <article class="guide-card"><span class="guide-step">03</span><h3>Try another combination</h3><p>Change food amounts in grams to see how the score and nutrition estimates respond. Use <strong>Reset</strong> to clear the plate. Your plate and water count are saved in this browser.</p></article>
+            <article class="guide-card"><span class="guide-step">04</span><h3>Challenge mode</h3><p>Choose one of the three goals in Challenge mode, then build or adjust your plate in Meal simulator. Progress updates automatically.</p><ul class="guide-challenge-list"><li>Balance the food groups: reach at least 80 out of 100.</li><li>Try different foods: select four or more different foods.</li><li>Explore all four groups: include at least one food from vegetables, fruits, grains, and protein-rich foods.</li></ul><p>The progress bar shows how close you are. A completion message appears when you meet the goal.</p></article>
           </div>
+          <article class="panel quick-quiz" aria-labelledby="quiz-heading">
+            <div class="eyebrow">QUICK CHECK</div><h3 id="quiz-heading">Check what you learned</h3><p>Answer these three questions about the plate challenges.</p>
+            <div class="quiz-grid">
+              <fieldset class="quiz-question"><legend>1. What score completes the balance challenge?</legend><label><input type="radio" name="quiz-balance" value="50"><span>50 out of 100</span></label><label><input type="radio" name="quiz-balance" value="80"><span>80 out of 100</span></label><label><input type="radio" name="quiz-balance" value="100"><span>100 out of 100</span></label></fieldset>
+              <fieldset class="quiz-question"><legend>2. How many different foods complete the variety challenge?</legend><label><input type="radio" name="quiz-variety" value="2"><span>2 foods</span></label><label><input type="radio" name="quiz-variety" value="4"><span>4 foods</span></label><label><input type="radio" name="quiz-variety" value="6"><span>6 foods</span></label></fieldset>
+              <fieldset class="quiz-question"><legend>3. What do you need for the four-groups challenge?</legend><label><input type="radio" name="quiz-groups" value="one-each"><span>At least one food from each group</span></label><label><input type="radio" name="quiz-groups" value="four-same"><span>Four foods from one group</span></label><label><input type="radio" name="quiz-groups" value="two-groups"><span>Foods from any two groups</span></label></fieldset>
+            </div>
+            <div class="quiz-actions"><button class="button button-primary" id="check-quiz-button" type="button">Check answers</button><button class="button button-secondary" id="reset-quiz-button" type="button">Try again</button><p id="quiz-feedback" role="status" aria-live="polite"></p></div>
+          </article>
           <p class="guide-note">Nutrition totals are estimates scaled from food-composition entries per 100 g; variety and preparation affect actual values. The plate-balance score compares food-group weight shares with visual plate targets; it does not directly measure plate area. It is a learning aid, not a health or personalized nutrition assessment. Targets follow the adult Pinggang Pinoy guide: half fruits and vegetables, one-third grains, and one-sixth protein foods. <a href="https://www.fnri.dost.gov.ph/index.php/116-pinggang-pinoy" target="_blank" rel="noopener">Source: DOST-FNRI</a>.</p>
           <div class="section-heading guide-subheading"><div><div class="eyebrow">ABOUT NUTRITION</div><h2>Nutrition, made simple</h2></div></div>
           <div class="about-grid"><article class="about-card"><span>🌈</span><h3>What is a balanced diet?</h3><p>A varied mix of foods gives your body different nutrients. Balance can look different from one meal to the next.</p></article><article class="about-card"><span>🥬</span><h3>Why plants matter</h3><p>Fruits and vegetables bring fiber, vitamins, and minerals, with a wide range of colors and flavors to enjoy.</p></article><article class="about-card"><span>🫘</span><h3>Why protein matters</h3><p>Protein foods help your body grow and repair itself. Beans, tofu, eggs, fish, and chicken are a few examples.</p></article><article class="about-card"><span>🌾</span><h3>Energy-giving foods</h3><p>Grains and starchy foods provide energy for everyday activities. Rice, oats, corn, and sweet potato are examples.</p></article><article class="about-card"><span>💧</span><h3>Why water matters</h3><p>Water helps your body do many everyday jobs. Sip regularly and notice what feels comfortable for you.</p></article></div>
@@ -178,6 +212,6 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
