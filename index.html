@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f5">
+  <meta name="description" content="Build a meal and explore food group balance with the DietWise educational simulation.">
+  <title>DietWise — Healthy Diet Simulation</title>
+  <link rel="stylesheet" href="styles.css?v=10">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="DietWise home">
+        <span class="brand-mark">✳</span>
+        <span><strong>Diet<span>Wise</span></strong><small>healthy diet simulator</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-section="dashboard" title="Dashboard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg></span> Dashboard</a>
+        <a class="nav-link" href="#meal-simulator" data-section="meal-simulator" title="Meal simulator"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="6"></circle><path d="M12 6v6l4.2 4.2"></path></svg></span> Meal simulator</a>
+        <a class="nav-link" href="#results" data-section="results" title="Results"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path><path d="M2 20h20"></path></svg></span> Results</a>
+        <a class="nav-link" href="#challenge-mode" data-section="challenge-mode" title="Challenge mode"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"></path></svg></span> Challenge mode</a>
+        <a class="nav-link" href="#help-guide" data-section="help-guide" title="Help &amp; guide"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1 1-2 1.2-2 2.9M12 17h.01"></path></svg></span> Help &amp; guide</a>
+      </nav>
+      <button class="sidebar-toggle sidebar-collapse-toggle" id="sidebar-toggle" type="button" aria-label="Collapse" aria-controls="sidebar" aria-expanded="true" title="Collapse"><span class="sidebar-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M14 6l-6 6 6 6"></path></svg></span><span class="sidebar-toggle-label">Collapse</span></button>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-icon">✦</span><strong>Small choices add up.</strong><p>Explore how different foods come together in a balanced meal.</p></div>
+        <div class="sidebar-footer"><span class="status-dot"></span> Educational simulation</div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content" tabindex="-1">
+      <header class="topbar">
+        <button class="sidebar-toggle mobile-menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" title="Open navigation"><span aria-hidden="true">☰</span></button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="current-page">Dashboard</strong></div>
+        <div class="topbar-right"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">&#9790;</span><span class="theme-toggle-label">Dark</span></button><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-language="fil" aria-label="Filipino" aria-pressed="false">FIL</button></div><span class="live-dot"></span><span>Simulation ready</span><span class="avatar">D</span></div>
+      </header>
+
+      <div class="page-content">
+        <section class="welcome-section" id="dashboard" data-panel="dashboard">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR PLATE, YOUR WAY</div>
+            <h1>A little balance<br><span>goes a long way.</span></h1>
+            <p class="welcome-copy">Build a meal, explore your food groups, and see how small choices can add up to a nourishing plate.</p>
+            <a class="button button-primary" href="#meal-simulator">Start a simulation <span>↗</span></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+            <div class="hero-plate"><div class="hero-food hero-greens">🥬</div><div class="hero-food hero-grain">🌽</div><div class="hero-food hero-protein">🍳</div><div class="hero-food hero-fruit">🍅</div><div class="plate-center">🥗</div></div>
+            <span class="floating-label label-one">fresh & colorful <i>✦</i></span><span class="floating-label label-two">a plate in balance</span>
+          </div>
+        </section>
+
+        <section class="section-block overview-block" aria-labelledby="overview-heading" data-panel="dashboard">
+          <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2 id="overview-heading">Your meal overview</h2></div><span class="muted-caption">Updates as you build</span></div>
+          <div class="overview-grid">
+            <article class="overview-card card-fruit"><div class="card-top"><span class="card-icon">🥦</span><span class="card-more">↗</span></div><div class="card-value" id="veg-summary">0<span> g</span></div><div class="card-title">Fruits & vegetables</div><div class="card-foot"><span class="mini-dot green"></span> Target <strong>50%</strong></div></article>
+            <article class="overview-card card-grain"><div class="card-top"><span class="card-icon">🌾</span><span class="card-more">↗</span></div><div class="card-value" id="grain-summary">0<span> g</span></div><div class="card-title">Grains & energy</div><div class="card-foot"><span class="mini-dot gold"></span> Target <strong>33%</strong></div></article>
+            <article class="overview-card card-protein"><div class="card-top"><span class="card-icon">🫘</span><span class="card-more">↗</span></div><div class="card-value" id="protein-summary">0<span> g</span></div><div class="card-title">Protein-rich foods</div><div class="card-foot"><span class="mini-dot coral"></span> Target <strong>17%</strong></div></article>
+            <article class="overview-card score-card"><div class="card-top"><span class="card-icon">✳</span><span class="score-tag">MEAL SCORE</span></div><div class="card-value"><span id="overview-score">—</span><span id="score-suffix"> / 100</span></div><div class="card-title">Balance score</div><div class="card-foot" id="score-caption">Add foods to see your score</div></article>
+          </div>
+        </section>
+
+        <section class="section-block builder-section" id="meal-simulator" aria-labelledby="builder-heading" data-panel="meal-simulator">
+          <div class="section-heading"><div><div class="eyebrow">LET’S MAKE A MEAL</div><h2 id="builder-heading">Choose your ingredients</h2></div><a href="#plate" class="text-link">View your plate <span>→</span></a></div>
+          <div class="builder-layout">
+            <div class="food-panel panel">
+              <div class="food-toolbar"><div class="filter-tabs" role="group" aria-label="Filter foods"><button class="filter-tab selected" data-filter="all" aria-pressed="true">All foods <span id="food-count">18</span></button><button class="filter-tab" data-filter="veg" aria-pressed="false">Plants</button><button class="filter-tab" data-filter="grain" aria-pressed="false">Grains</button><button class="filter-tab" data-filter="protein" aria-pressed="false">Protein</button></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="food-search" type="search" placeholder="Find a food" aria-label="Search foods"></label></div>
+              <div class="food-list" id="food-list"></div>
+              <div class="food-footnote"><span>ⓘ</span> Add 100 g to start, then enter any whole-gram amount or use + / - to adjust by 25 g. Values are estimates and vary by variety and preparation.</div>
+            </div>
+            <aside class="meal-panel panel">
+              <div class="meal-panel-head"><div><div class="eyebrow">YOUR CREATION</div><h3>Today’s plate</h3></div><button class="reset-button" id="reset-button">↻ <span>Reset</span></button></div>
+              <div class="plate-wrap"><div class="plate-shadow"></div><div class="plate" id="plate"><div class="plate-empty" id="plate-empty"><span>🥗</span><strong>Your plate is ready</strong><small>Add foods to see them here</small></div><div class="plate-foods" id="plate-foods"></div></div><div class="plate-caption"><span class="plate-caption-dot"></span> Interactive meal plate</div></div>
+              <div class="meal-total"><span>Total food weight</span><strong id="total-portions">0</strong></div>
+              <div class="meal-groups" id="meal-groups"></div>
+              <section class="nutrition-summary" aria-labelledby="nutrition-heading">
+                <div class="nutrition-summary-head"><strong id="nutrition-heading">Estimated nutrition</strong><span>Selected foods</span></div>
+                <div class="nutrition-grid">
+                  <div class="nutrition-metric"><span>Energy</span><strong id="nutrition-energy">0 kcal</strong></div>
+                  <div class="nutrition-metric"><span>Protein</span><strong id="nutrition-protein">0 g</strong></div>
+                  <div class="nutrition-metric"><span>Carbohydrates</span><strong id="nutrition-carbs">0 g</strong></div>
+                  <div class="nutrition-metric"><span>Fat</span><strong id="nutrition-fat">0 g</strong></div>
+                  <div class="nutrition-metric"><span>Fiber</span><strong id="nutrition-fiber">0 g</strong></div>
+                </div>
+                <p class="nutrition-source">Nutrition values are scaled from the per-100 g entries in the <a href="https://i.fnri.dost.gov.ph/fct/library" target="_blank" rel="noopener">Philippine Food Composition Tables</a>. Cooking and food varieties change values.</p>
+              </section>
+              <button class="button button-dark analyze-button" id="analyze-button">Analyze my meal</button>
+              <p class="meal-disclaimer">A learning tool, not personalized nutrition advice.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="section-block challenge-section" id="challenge-mode" aria-labelledby="challenge-heading" data-panel="challenge-mode">
+          <div class="section-heading"><div><div class="eyebrow">LEARN BY TRYING</div><h2 id="challenge-heading">Plate challenges</h2></div><span class="muted-caption">Build a plate and watch your progress</span></div>
+          <div class="challenge-layout">
+            <article class="panel challenge-card">
+              <div class="eyebrow">YOUR CHALLENGE</div>
+              <label class="challenge-label" for="challenge-select">Choose a goal</label>
+              <select class="challenge-select" id="challenge-select" aria-describedby="challenge-select-note">
+                <option value="balance">Balance the food groups</option>
+                <option value="variety">Try different foods</option>
+                <option value="groups">Explore all four groups</option>
+              </select>
+              <p class="challenge-select-note" id="challenge-select-note">Pick any challenge, then build or adjust your plate.</p>
+              <h3 id="challenge-title">Balance the food groups</h3>
+              <p class="challenge-description" id="challenge-description">Reach a balance score of 80 out of 100 for this activity's example distribution.</p>
+              <div class="challenge-progress">
+                <div class="challenge-progress-heading"><span>Progress</span><strong id="challenge-progress-label">0 / 80 points</strong></div>
+                <div class="challenge-progress-track" id="challenge-progress-track" role="progressbar" aria-label="Challenge progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="challenge-progress-fill"></span></div>
+                <p class="challenge-status" id="challenge-status" aria-live="polite">Add foods to begin.</p>
+              </div>
+              <a class="button button-primary challenge-start" href="#meal-simulator">Build my plate</a>
+            </article>
+            <aside class="panel challenge-guide">
+              <div class="eyebrow">HOW TO PLAY</div>
+              <h3>Experiment with your meal</h3>
+              <ol>
+                <li>Choose a challenge goal.</li>
+                <li>Build or adjust your plate in Meal simulator.</li>
+                <li>Watch your progress update as you make changes.</li>
+              </ol>
+              <p>These are learning goals based on this activity's food-group model, not personal nutrition targets.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="section-block results-section" id="results" aria-labelledby="results-heading" data-panel="results">
+          <div class="section-heading"><div><div class="eyebrow">YOUR SIMULATION</div><h2 id="results-heading">Meal balance results</h2></div><span class="result-status" id="result-status">Ready to analyze</span></div>
+          <div class="results-grid">
+            <article class="panel result-score-panel"><div class="eyebrow">OVERALL BALANCE</div><div class="score-display"><div class="score-ring" id="score-ring"><div><strong id="result-score">—</strong><small>out of 100</small></div></div><div class="score-copy"><h3 id="result-title">Your meal story starts here</h3><p id="result-feedback">Add a few foods to your plate, then analyze your meal to see how the groups compare.</p></div></div><div class="suggestion-box"><span>✦</span><p id="suggestion-text">Tip: try adding foods from each group to explore different plate combinations.</p></div></article>
+            <article class="panel distribution-panel"><div class="distribution-head"><div><div class="eyebrow">PLATE DISTRIBUTION</div><h3>Target vs. actual</h3></div><span class="chart-legend"><i class="legend-target"></i> Target <i class="legend-actual"></i> Actual</span></div><div class="distribution-list" id="distribution-list"></div><div class="chart-area"><div class="chart-y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div class="chart" id="chart"><div class="chart-gridlines"><i></i><i></i><i></i><i></i><i></i></div><div class="chart-columns" id="chart-columns"></div></div></div><div class="chart-foot"><span>Food group</span><span>Share of selected food weight</span></div></article>
+          </div>
+          <div class="result-actions">
+            <button class="button button-primary" id="print-result-button" type="button">Print result card</button>
+            <button class="button button-secondary" id="share-result-button" type="button">Share result</button>
+          </div>
+          <article class="panel meal-result-card" id="meal-result-card" aria-labelledby="result-card-heading">
+            <div class="result-card-header">
+              <div><div class="eyebrow">DIETWISE RESULT CARD</div><h3 id="result-card-heading">My meal summary</h3><p class="result-card-date" id="result-card-date"></p></div>
+              <div class="result-card-score"><span>Balance score</span><strong id="result-card-score">&mdash;</strong><small>out of 100</small></div>
+            </div>
+            <div class="result-card-body">
+              <div class="result-card-foods"><h4>Foods and amounts</h4><ul id="result-card-food-list"></ul></div>
+              <div class="result-card-nutrition"><h4>Estimated nutrition</h4><div class="result-card-nutrition-grid">
+                <div><span>Energy</span><strong id="result-card-energy">0 kcal</strong></div>
+                <div><span>Protein</span><strong id="result-card-protein">0 g</strong></div>
+                <div><span>Carbohydrates</span><strong id="result-card-carbs">0 g</strong></div>
+                <div><span>Fat</span><strong id="result-card-fat">0 g</strong></div>
+                <div><span>Fiber</span><strong id="result-card-fiber">0 g</strong></div>
+              </div></div>
+            </div>
+            <p class="result-card-note">Nutrition values are estimates from PhilFCT entries per 100 g. This is a learning activity, not personalized nutrition advice.</p>
+          </article>
+        </section>
+
+        <section class="section-block water-section" aria-labelledby="water-heading" data-panel="dashboard">
+          <div class="water-card panel"><div class="water-copy"><span class="water-icon">💧</span><div><div class="eyebrow">A LITTLE HYDRATION</div><h2 id="water-heading">Water tracker</h2><p>Keep a casual count as you go. There’s no target here.</p></div></div><div class="water-controls"><button id="water-minus" aria-label="Remove a glass of water">−</button><div class="water-count"><strong id="water-count">0</strong><span>glasses</span></div><button id="water-plus" aria-label="Add a glass of water">+</button></div></div>
+        </section>
+
+        
+        <section class="section-block guide-section" id="help-guide" aria-labelledby="guide-heading" data-panel="help-guide">
+          <div class="section-heading"><div><div class="eyebrow">GETTING STARTED</div><h2 id="guide-heading">Help &amp; guide</h2></div></div>
+          <div class="guide-grid">
+            <article class="guide-card"><span class="guide-step">01</span><h3>Build your plate</h3><p>Use the sidebar to switch panels. In Meal simulator, browse or filter foods, select <strong>Add 100 g</strong> to start, then enter an amount in grams or use + / - to adjust by 25 g. Search by food name to find an ingredient quickly.</p></article>
+            <article class="guide-card"><span class="guide-step">02</span><h3>Explore the balance</h3><p>Your plate, food-group mix, and estimated nutrition totals update as you choose foods. Select <strong>Analyze my meal</strong> to compare your plate with this activity’s example distribution.</p></article>
+            <article class="guide-card"><span class="guide-step">03</span><h3>Try another combination</h3><p>Change food amounts in grams to see how the score and nutrition estimates respond. Use <strong>Reset</strong> to clear the plate. Your plate and water count are saved in this browser.</p></article>
+          </div>
+          <p class="guide-note">Nutrition totals are estimates scaled from food-composition entries per 100 g; variety and preparation affect actual values. The plate-balance score compares food-group weight shares with visual plate targets; it does not directly measure plate area. It is a learning aid, not a health or personalized nutrition assessment. Targets follow the adult Pinggang Pinoy guide: half fruits and vegetables, one-third grains, and one-sixth protein foods. <a href="https://www.fnri.dost.gov.ph/index.php/116-pinggang-pinoy" target="_blank" rel="noopener">Source: DOST-FNRI</a>.</p>
+          <div class="section-heading guide-subheading"><div><div class="eyebrow">ABOUT NUTRITION</div><h2>Nutrition, made simple</h2></div></div>
+          <div class="about-grid"><article class="about-card"><span>🌈</span><h3>What is a balanced diet?</h3><p>A varied mix of foods gives your body different nutrients. Balance can look different from one meal to the next.</p></article><article class="about-card"><span>🥬</span><h3>Why plants matter</h3><p>Fruits and vegetables bring fiber, vitamins, and minerals, with a wide range of colors and flavors to enjoy.</p></article><article class="about-card"><span>🫘</span><h3>Why protein matters</h3><p>Protein foods help your body grow and repair itself. Beans, tofu, eggs, fish, and chicken are a few examples.</p></article><article class="about-card"><span>🌾</span><h3>Energy-giving foods</h3><p>Grains and starchy foods provide energy for everyday activities. Rice, oats, corn, and sweet potato are examples.</p></article><article class="about-card"><span>💧</span><h3>Why water matters</h3><p>Water helps your body do many everyday jobs. Sip regularly and notice what feels comfortable for you.</p></article></div>
+          <div class="about-note"><span>✳</span><p><strong>Just for learning.</strong> DietWise uses a simple food-group model to make nutrition concepts easier to explore. It does not account for individual needs or replace guidance from a qualified health professional.</p></div>
+        </section>
+        <footer class="page-footer"><span>✳ DietWise</span><span>Explore. Build. Learn.</span><span>Made for curious eaters <b>♥</b></span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
