@@ -157,9 +157,14 @@ def nutrition_dashboard(request):
     while day <= end:
         day_log = [entry for entry in period_entries if entry.consumed_on == day]
         totals = _summarize(day_log)
-        trend.append({'date': day.isoformat(), 'calories': totals['calories'] or 0,
-                      'protein': totals['protein'] or 0, 'carbohydrates': totals['carbohydrates'] or 0,
-                      'fat': totals['fat'] or 0})
+        trend.append({
+            'date': day.isoformat(),
+            'recorded': bool(day_log),
+            'calories': totals['calories'] if day_log else None,
+            'protein': totals['protein'] if day_log else None,
+            'carbohydrates': totals['carbohydrates'] if day_log else None,
+            'fat': totals['fat'] if day_log else None,
+        })
         day += timedelta(days=1)
 
     # Avoid implying a nutrient total is complete when one of the logged foods
