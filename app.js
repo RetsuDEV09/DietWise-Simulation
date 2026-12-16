@@ -55,6 +55,7 @@ const filipinoTranslations = {
   'Light': 'Maliwanag',
   'Switch to dark theme': 'Lumipat sa madilim na tema',
   'Switch to light theme': 'Lumipat sa maliwanag na tema',
+  'Dark theme': 'Madilim na tema',
   'YOUR PLATE, YOUR WAY': 'PLATO MO, SARILI MONG PARAAN',
   'A little balance': 'Kaunting balanse',
   'goes a long way.': 'malaking tulong ito.',
@@ -896,7 +897,8 @@ $('#reset-button').addEventListener('click', () => {
 $('#analyze-button').addEventListener('click', () => {
   analyzed = true;
   renderResults();
-  activatePanel('results');
+  activatePanel('nutrition-analysis');
+  window.setTimeout(() => $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 });
 
 $('#water-plus').addEventListener('click', () => { waterCount += 1; $('#water-count').textContent = waterCount; saveState(); });
@@ -905,6 +907,286 @@ $('#water-minus').addEventListener('click', () => { waterCount = Math.max(0, wat
 const pagePanels = [...document.querySelectorAll('.page-content > [data-panel]')];
 const navigationLinks = [...document.querySelectorAll('.nav-link[data-section]')];
 const pagePanelIds = new Set(pagePanels.map(panel => panel.dataset.panel));
+
+const nutritionDateInput = $('#nutrition-date');
+let nutritionSelectedDate = localDateString(new Date());
+let nutritionPeriod = 'week';
+let nutritionTrendMetric = 'calories';
+let nutritionRequestNumber = 0;
+let nutritionFoods = [];
+let nutritionDashboard = null;
+
+function localDateString(value) {
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+}
+
+function nutritionEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[character]));
+}
+
+function nutritionNumber(value, digits = 0) {
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(Number(value) || 0);
+}
+
+function nutritionDateLabel(isoDate, options = { month: 'short', day: 'numeric' }) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Intl.DateTimeFormat(undefined, options).format(new Date(year, month - 1, day, 12));
+}
+
+function csrfToken() {
+  const match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+async function nutritionApi(url, options = {}) {
+  const headers = { 'Accept': 'application/json', ...(options.headers || {}) };
+  if (!['GET', 'HEAD', 'OPTIONS'].includes((options.method || 'GET').toUpperCase())) {
+    headers['X-CSRFToken'] = csrfToken();
+  }
+  if (options.body) {
+    headers['Content-Type'] = 'application/json';
+  }
+  const response = await fetch(url, { credentials: 'same-origin', ...options, headers });
+  let result;
+  try { result = await response.json(); }
+  catch { throw new Error('The Nutrition Analysis API is not running here. Stop this server and start DietWise with `python main.py`, then reopen the page.'); }
+  if (!response.ok) throw new Error(result.error || 'The nutrition request could not be completed.');
+  return result;
+}
+
+function showNutritionError(message = '') {
+  const error = $('#nutrition-error');
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+function setNutritionTargets(targets) {
+  const form = $('#nutrition-target-form');
+  Object.entries(targets || {}).forEach(([key, value]) => {
+    if (form.elements[key]) form.elements[key].value = value;
+  });
+}
+
+function renderNutritionFoods(foodList) {
+  nutritionFoods = foodList || [];
+  const select = $('#diary-food');
+  const previous = select.value;
+  select.innerHTML = '<option value="">Choose a food</option>' + nutritionFoods.map(food =>
+    `<option value="${nutritionEscape(food.id)}">${nutritionEscape(food.emoji)} ${nutritionEscape(food.name)}</option>`
+  ).join('');
+  if (nutritionFoods.some(food => food.id === previous)) select.value = previous;
+}
+
+function renderDailyNutrition(data) {
+  const totals = data.daily || {};
+  const targets = data.targets || {};
+  const calories = Number(totals.calories) || 0;
+  const calorieTarget = Number(targets.calories) || 0;
+  const remaining = calorieTarget - calories;
+  const macroCards = [
+    ['Protein', 'protein', 'g'], ['Carbohydrates', 'carbohydrates', 'g'], ['Fat', 'fat', 'g']
+  ];
+  if (data.supported_nutrients.includes('fiber')) macroCards.push(['Fiber', 'fiber', 'g']);
+  $('#nutrition-daily-summary').innerHTML =
+    `<article class="nutrition-stat calorie-stat"><div class="nutrition-stat-label">Calories consumed</div><div class="nutrition-stat-value">${nutritionNumber(calories)} <small>kcal</small></div><div class="nutrition-stat-foot"><span>Target ${nutritionNumber(calorieTarget)} kcal</span><strong>${remaining >= 0 ? `${nutritionNumber(remaining)} remaining` : `${nutritionNumber(Math.abs(remaining))} over`}</strong></div></article>` +
+    macroCards.map(([label, key, unit]) => {
+      const value = Number(totals[key]) || 0;
+      const target = Number(targets[key]) || 0;
+      return `<article class="nutrition-stat"><div class="nutrition-stat-label">${label}</div><div class="nutrition-stat-value">${nutritionNumber(value, 1)} <small>${unit}</small></div><div class="nutrition-stat-foot"><span>Target ${nutritionNumber(target, 1)} ${unit}</span><strong>${target ? `${Math.round(value / target * 100)}%` : '—'}</strong></div></article>`;
+    }).join('');
+
+  const macros = [
+    ['Protein', 'protein', 'g'], ['Carbohydrates', 'carbohydrates', 'g'], ['Fat', 'fat', 'g']
+  ];
+  $('#macro-progress-list').innerHTML = macros.map(([label, key, unit]) => {
+    const actual = Number(totals[key]) || 0;
+    const target = Number(targets[key]) || 0;
+    const percent = target ? actual / target * 100 : 0;
+    return `<div class="macro-progress-item"><div class="macro-progress-top"><strong>${label}</strong><span>${nutritionNumber(actual, 1)} ${unit} <small>of ${nutritionNumber(target, 1)} ${unit}</small></span></div><div class="macro-track" role="progressbar" aria-label="${label} intake" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(actual, target)}" aria-valuetext="${nutritionNumber(actual, 1)} ${unit} of ${nutritionNumber(target, 1)} ${unit}; ${Math.round(percent)} percent"><span style="width:${Math.min(100, percent)}%"></span></div><div class="macro-progress-foot"><span>${Math.round(percent)}% of target</span><span>${percent >= 100 ? 'Target reached' : `${nutritionNumber(Math.max(0, target - actual), 1)} ${unit} to target`}</span></div></div>`;
+  }).join('');
+
+  const nutrients = [
+    ['Fiber', 'fiber', 'g'], ['Calcium', 'calcium', 'mg'], ['Iron', 'iron', 'mg'],
+    ['Vitamin A', 'vitamin_a', 'µg'], ['Vitamin C', 'vitamin_c', 'mg'],
+    ['Potassium', 'potassium', 'mg'], ['Sodium', 'sodium', 'mg']
+  ];
+  const available = nutrients.filter(([, key]) => data.supported_nutrients.includes(key));
+  $('#micronutrient-list').innerHTML = available.length
+    ? available.map(([label, key, unit]) => `<div class="micronutrient-row"><span>${label}</span><strong>${nutritionNumber(totals[key], 1)} ${unit}</strong></div>`).join('')
+    : '<p class="empty-nutrients">The current food composition data does not include micronutrient values.</p>';
+
+  const entriesExist = data.entries.length > 0;
+  const insight = (message, warning = false) => `<li${warning ? ' class="is-warning"' : ''}>${message}</li>`;
+  const insights = [];
+  if (!entriesExist) {
+    insights.push(insight('Log foods to see how your intake compares with your selected targets.'));
+  } else {
+    const caloriePercent = calorieTarget ? calories / calorieTarget * 100 : 0;
+    insights.push(caloriePercent >= 90 && caloriePercent <= 110
+      ? insight('Your calorie intake is close to your selected daily target.')
+      : caloriePercent < 90
+        ? insight('Your logged calorie intake is below your selected daily target so far.')
+        : insight('Your logged calorie intake is above your selected daily target.', true));
+    [['protein', 'protein'], ['carbohydrates', 'carbohydrate'], ['fat', 'fat'], ...(data.supported_nutrients.includes('fiber') ? [['fiber', 'fiber']] : [])].forEach(([key, label]) => {
+      const value = Number(totals[key]) || 0;
+      const target = Number(targets[key]) || 0;
+      const percent = target ? value / target * 100 : 0;
+      if (percent < 80) insights.push(insight(`Your ${label} intake is below your selected target so far.`));
+      else if (percent > 120) insights.push(insight(`Your ${label} intake is above your selected target.`, true));
+    });
+    if (insights.length === 1) insights.push(insight('Your logged nutrients are near the targets you selected.'));
+  }
+  $('#nutrition-insights').innerHTML = insights.slice(0, 5).join('');
+}
+
+function renderNutritionReports(data) {
+  const days = data.trend || [];
+  const totals = data.period_totals || {};
+  const dayCount = Math.max(1, days.length);
+  const averageCalories = (Number(totals.calories) || 0) / dayCount;
+  const target = Number(data.targets.calories) || 0;
+  const label = data.period === 'month' ? 'Monthly' : 'Weekly';
+  const metricLabels = { calories: 'Calories', protein: 'Protein', carbohydrates: 'Carbohydrates', fat: 'Fat' };
+  const metricUnits = { calories: 'kcal', protein: 'g', carbohydrates: 'g', fat: 'g' };
+  const metricTargets = { calories: data.targets.calories, protein: data.targets.protein, carbohydrates: data.targets.carbohydrates, fat: data.targets.fat };
+  $('#nutrition-period-label').textContent = `${nutritionDateLabel(data.period_start)} – ${nutritionDateLabel(data.period_end, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  $('#nutrition-period-summary').innerHTML = [
+    [`${label} calories`, `${nutritionNumber(totals.calories)} kcal`],
+    ['Daily average', `${nutritionNumber(averageCalories)} kcal`],
+    ['Average vs. target', `${target ? Math.round(averageCalories / target * 100) : 0}%`]
+  ].map(([title, value]) => `<article class="report-stat"><span>${title}</span><strong>${value}</strong></article>`).join('');
+
+  document.querySelectorAll('[data-trend-metric]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.trendMetric === nutritionTrendMetric));
+  });
+  const metricLabel = metricLabels[nutritionTrendMetric] || metricLabels.calories;
+  const metricUnit = metricUnits[nutritionTrendMetric] || metricUnits.calories;
+  const metricTarget = Number(metricTargets[nutritionTrendMetric]) || 0;
+  $('#nutrition-trend-title').textContent = `Daily ${metricLabel.toLowerCase()} trend`;
+  $('#nutrition-trend-key').textContent = metricLabel;
+  const width = 760, height = 220, left = 44, right = 15, top = 15, bottom = 31;
+  const plotWidth = width - left - right, plotHeight = height - top - bottom;
+  const maximum = Math.max(metricTarget, ...days.map(item => Number(item[nutritionTrendMetric]) || 0), 10) * 1.12;
+  const xAt = index => left + (days.length <= 1 ? plotWidth / 2 : index * plotWidth / (days.length - 1));
+  const yAt = value => top + plotHeight - Math.min(maximum, Number(value) || 0) / maximum * plotHeight;
+  const points = days.map((item, index) => `${xAt(index)},${yAt(item[nutritionTrendMetric])}`).join(' ');
+  const goalY = yAt(metricTarget);
+  const grid = [0, .5, 1].map(fraction => {
+    const y = top + plotHeight * fraction;
+    return `<line class="trend-grid-line" x1="${left}" x2="${width - right}" y1="${y}" y2="${y}"/><text class="trend-axis-label" x="${left - 7}" y="${y + 3}" text-anchor="end">${nutritionNumber(maximum * (1 - fraction))}</text>`;
+  }).join('');
+  const stride = data.period === 'month' ? 5 : 1;
+  const labels = days.map((item, index) => (index % stride === 0 || index === days.length - 1)
+    ? `<text class="trend-axis-label" x="${xAt(index)}" y="${height - 7}" text-anchor="middle">${nutritionEscape(nutritionDateLabel(item.date))}</text>` : '').join('');
+  const markers = days.map((item, index) => `<circle class="trend-point" cx="${xAt(index)}" cy="${yAt(item[nutritionTrendMetric])}" r="3.5"><title>${nutritionEscape(nutritionDateLabel(item.date, { weekday: 'long', month: 'long', day: 'numeric' }))}: ${nutritionNumber(item[nutritionTrendMetric], 1)} ${metricUnit}</title></circle>`).join('');
+  $('#nutrition-trend-chart').setAttribute('aria-label', `Daily ${metricLabel.toLowerCase()} compared with target`);
+  $('#nutrition-trend-chart').innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${grid}<line class="trend-goal" x1="${left}" x2="${width - right}" y1="${goalY}" y2="${goalY}"><title>Daily target: ${nutritionNumber(metricTarget, 1)} ${metricUnit}</title></line><polyline class="trend-line" points="${points}"/>${markers}${labels}</svg>`;
+}
+
+function renderDiaryEntries(entries, date) {
+  $('#diary-selected-date').textContent = nutritionDateLabel(date, { month: 'long', day: 'numeric', year: 'numeric' });
+  $('#diary-entry-count').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
+  $('#diary-entry-list').innerHTML = entries.length ? entries.map(entry =>
+    `<article class="diary-entry-row" data-entry-id="${entry.id}"><div class="diary-entry-main"><span class="diary-food-emoji" aria-hidden="true">${nutritionEscape(entry.emoji)}</span><div><div class="diary-entry-name">${nutritionEscape(entry.food_name)}</div><div class="diary-entry-meta">${nutritionEscape(entry.meal_label)} · ${nutritionNumber(entry.grams, 1)} g · P ${nutritionNumber(entry.protein, 1)} g · C ${nutritionNumber(entry.carbohydrates, 1)} g · F ${nutritionNumber(entry.fat, 1)} g</div></div></div><div class="diary-entry-kcal">${nutritionNumber(entry.calories)} kcal<small>serving total</small></div><div class="diary-entry-actions"><label class="visually-hidden" for="entry-grams-${entry.id}">Serving size in grams for ${nutritionEscape(entry.food_name)}</label><input id="entry-grams-${entry.id}" type="number" min="1" max="5000" step="1" value="${nutritionNumber(entry.grams, 1)}" data-entry-grams="${entry.id}"><button type="button" data-entry-save="${entry.id}">Save</button><button type="button" class="delete-entry" data-entry-delete="${entry.id}" aria-label="Delete ${nutritionEscape(entry.food_name)} entry">Delete</button></div></article>`
+  ).join('') : '<div class="diary-empty">No foods logged for this date yet. Add a food to start your record.</div>';
+}
+
+async function refreshNutritionDashboard() {
+  if (!nutritionDateInput) return;
+  const requestNumber = ++nutritionRequestNumber;
+  nutritionSelectedDate = nutritionDateInput.value || localDateString(new Date());
+  showNutritionError('');
+  try {
+    const params = new URLSearchParams({ date: nutritionSelectedDate, period: nutritionPeriod });
+    const data = await nutritionApi(`/api/nutrition/dashboard/?${params}`);
+    if (requestNumber !== nutritionRequestNumber) return;
+    nutritionDashboard = data;
+    renderNutritionFoods(data.foods);
+    setNutritionTargets(data.targets);
+    renderDailyNutrition(data);
+    renderNutritionReports(data);
+    renderDiaryEntries(data.entries, data.date);
+    document.querySelectorAll('[data-nutrition-period]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.nutritionPeriod === nutritionPeriod));
+    });
+  } catch (error) {
+    if (requestNumber === nutritionRequestNumber) showNutritionError(error.message || 'Could not load nutrition records.');
+  }
+}
+
+nutritionDateInput.value = nutritionSelectedDate;
+nutritionDateInput.addEventListener('change', refreshNutritionDashboard);
+$('#nutrition-previous-day').addEventListener('click', () => {
+  const day = new Date(`${nutritionDateInput.value}T12:00:00`);
+  day.setDate(day.getDate() - 1);
+  nutritionDateInput.value = localDateString(day);
+  refreshNutritionDashboard();
+});
+$('#nutrition-next-day').addEventListener('click', () => {
+  const day = new Date(`${nutritionDateInput.value}T12:00:00`);
+  day.setDate(day.getDate() + 1);
+  nutritionDateInput.value = localDateString(day);
+  refreshNutritionDashboard();
+});
+document.querySelectorAll('[data-nutrition-period]').forEach(button => button.addEventListener('click', () => {
+  nutritionPeriod = button.dataset.nutritionPeriod;
+  refreshNutritionDashboard();
+}));
+document.querySelectorAll('[data-trend-metric]').forEach(button => button.addEventListener('click', () => {
+  nutritionTrendMetric = button.dataset.trendMetric;
+  if (nutritionDashboard) renderNutritionReports(nutritionDashboard);
+}));
+
+$('#diary-entry-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const data = Object.fromEntries(new FormData(form).entries());
+  data.date = nutritionDateInput.value;
+  try {
+    await nutritionApi('/api/nutrition/entries/', { method: 'POST', body: JSON.stringify(data) });
+    form.elements.grams.value = '100';
+    await refreshNutritionDashboard();
+    showToast('Food added to your diary.');
+  } catch (error) { showNutritionError(error.message || 'Could not add this food.'); }
+});
+
+$('#nutrition-target-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const data = Object.fromEntries(new FormData(form).entries());
+  try {
+    const result = await nutritionApi('/api/nutrition/targets/', { method: 'PATCH', body: JSON.stringify(data) });
+    setNutritionTargets(result.targets);
+    await refreshNutritionDashboard();
+    showToast('Nutrition targets saved.');
+  } catch (error) { showNutritionError(error.message || 'Could not save your targets.'); }
+});
+
+$('#diary-entry-list').addEventListener('click', async event => {
+  const saveButton = event.target.closest('[data-entry-save]');
+  const deleteButton = event.target.closest('[data-entry-delete]');
+  const button = saveButton || deleteButton;
+  if (!button) return;
+  const entryId = button.dataset.entrySave || button.dataset.entryDelete;
+  try {
+    if (deleteButton) {
+      await nutritionApi(`/api/nutrition/entries/${entryId}/`, { method: 'DELETE' });
+      showToast('Diary entry deleted.');
+    } else {
+      const input = $(`[data-entry-grams="${entryId}"]`);
+      if (!input.reportValidity()) return;
+      await nutritionApi(`/api/nutrition/entries/${entryId}/`, {
+        method: 'PATCH', body: JSON.stringify({ grams: input.value })
+      });
+      showToast('Diary entry updated.');
+    }
+    await refreshNutritionDashboard();
+  } catch (error) { showNutritionError(error.message || 'Could not update this diary entry.'); }
+});
 
 function activatePanel(panelId, updateHistory = true) {
   if (!pagePanelIds.has(panelId)) return;
@@ -928,6 +1210,7 @@ function activatePanel(panelId, updateHistory = true) {
     mobileMenuToggle?.focus();
   }
   applyLanguage();
+  if (panelId === 'nutrition-analysis') refreshNutritionDashboard();
 }
 
 document.addEventListener('click', event => {
@@ -940,7 +1223,8 @@ document.addEventListener('click', event => {
 });
 
 window.addEventListener('popstate', () => {
-  activatePanel(window.location.hash.slice(1) || 'dashboard', false);
+  const hashPanel = window.location.hash.slice(1) || 'dashboard';
+  activatePanel(hashPanel === 'results' ? 'nutrition-analysis' : hashPanel, false);
 });
 const mobileMenuToggle = $('#menu-toggle');
 const sidebarToggle = $('#sidebar-toggle');
@@ -966,7 +1250,8 @@ function updateSidebarToggle(isExpanded) {
 }
 
 updateSidebarToggle(!document.body.classList.contains('sidebar-collapsed'));
-activatePanel(pagePanelIds.has(window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'dashboard', false);
+const initialPanel = window.location.hash.slice(1);
+activatePanel(initialPanel === 'results' ? 'nutrition-analysis' : (pagePanelIds.has(initialPanel) ? initialPanel : 'dashboard'), false);
 window.addEventListener('resize', () => {
   if (window.innerWidth > 800) {
     sidebar.classList.remove('open');
@@ -999,12 +1284,14 @@ document.addEventListener('keydown', event => {
   }
 });
 const themeToggle = $('#theme-toggle');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 function setTheme(isDark, save = true) {
   document.body.classList.toggle('dark-theme', isDark);
-  themeToggle.setAttribute('aria-pressed', String(isDark));
-  themeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} theme`);
-  $('.theme-toggle-icon').textContent = isDark ? '☀' : '☾';
-  $('.theme-toggle-label').textContent = isDark ? 'Light' : 'Dark';
+  themeToggle.setAttribute('aria-checked', String(isDark));
+  themeToggle.setAttribute('aria-label', translateText('Dark theme'));
+  $('.theme-toggle-icon').textContent = isDark ? '\u2600' : '\u263e';
+  $('.theme-toggle-label').textContent = translateText(isDark ? 'Light' : 'Dark');
+  if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#141c17' : '#f6f8f5');
   if (save) {
     try { window.localStorage.setItem('dietwise-theme', isDark ? 'dark' : 'light'); } catch { /* Storage may be disabled in private browsing. */ }
   }
@@ -1012,9 +1299,19 @@ function setTheme(isDark, save = true) {
 }
 
 let savedTheme = null;
-try { savedTheme = window.localStorage && window.localStorage.getItem('dietwise-theme'); } catch { /* Use the default light theme. */ }
-setTheme(savedTheme === 'dark', false);
-themeToggle.addEventListener('click', () => setTheme(!document.body.classList.contains('dark-theme')));
+try { savedTheme = window.localStorage && window.localStorage.getItem('dietwise-theme'); } catch { /* Use the system theme if storage is unavailable. */ }
+let hasSavedTheme = savedTheme === 'dark' || savedTheme === 'light';
+const systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+setTheme(savedTheme === 'dark' || (!hasSavedTheme && Boolean(systemTheme && systemTheme.matches)), false);
+if (systemTheme) {
+  const followSystemTheme = event => { if (!hasSavedTheme) setTheme(event.matches, false); };
+  if (systemTheme.addEventListener) systemTheme.addEventListener('change', followSystemTheme);
+  else if (systemTheme.addListener) systemTheme.addListener(followSystemTheme);
+}
+themeToggle.addEventListener('click', () => {
+  hasSavedTheme = true;
+  setTheme(!document.body.classList.contains('dark-theme'));
+});
 
 $('#water-count').textContent = waterCount;
 render();

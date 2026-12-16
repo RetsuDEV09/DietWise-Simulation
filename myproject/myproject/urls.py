@@ -23,6 +23,10 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('api/nutrition/dashboard/', views.nutrition_dashboard, name='nutrition-dashboard'),
+    path('api/nutrition/entries/', views.nutrition_entries, name='nutrition-entries'),
+    path('api/nutrition/entries/<int:entry_id>/', views.nutrition_entry_detail, name='nutrition-entry-detail'),
+    path('api/nutrition/targets/', views.nutrition_targets, name='nutrition-targets'),
     path('admin/', admin.site.urls),
     # Keep the original HTML asset URLs working in Django's development server.
     path('styles.css', serve_static_file, {

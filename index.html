@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f6f8f5">
   <meta name="description" content="Build a meal and explore food group balance with the DietWise educational simulation.">
   <title>DietWise — Healthy Diet Simulation</title>
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -19,8 +19,8 @@
       <div class="sidebar-label">WORKSPACE</div>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link active" href="#dashboard" data-section="dashboard" title="Dashboard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg></span> Dashboard</a>
+        <a class="nav-link" href="#nutrition-analysis" data-section="nutrition-analysis" title="Nutrition analysis"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M10 19V9M16 19V3M22 19H2"></path><path d="m3 10 5-3 5 4 7-7"></path></svg></span> Nutrition analysis</a>
         <a class="nav-link" href="#meal-simulator" data-section="meal-simulator" title="Meal simulator"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="6"></circle><path d="M12 6v6l4.2 4.2"></path></svg></span> Meal simulator</a>
-        <a class="nav-link" href="#results" data-section="results" title="Results"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path><path d="M2 20h20"></path></svg></span> Results</a>
         <a class="nav-link" href="#challenge-mode" data-section="challenge-mode" title="Challenge mode"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"></path></svg></span> Challenge mode</a>
         <a class="nav-link" href="#help-guide" data-section="help-guide" title="Help &amp; guide"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1 1-2 1.2-2 2.9M12 17h.01"></path></svg></span> Help &amp; guide</a>
       </nav>
@@ -35,7 +35,7 @@
       <header class="topbar">
         <button class="sidebar-toggle mobile-menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" title="Open navigation"><span aria-hidden="true">☰</span></button>
         <div class="breadcrumb">Workspace <span>/</span> <strong id="current-page">Dashboard</strong></div>
-        <div class="topbar-right"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">&#9790;</span><span class="theme-toggle-label">Dark</span></button><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-language="fil" aria-label="Filipino" aria-pressed="false">FIL</button></div><span class="live-dot"></span><span>Simulation ready</span><span class="avatar">D</span></div>
+        <div class="topbar-right"><button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-label="Dark theme" aria-checked="false"><span class="theme-toggle-icon" aria-hidden="true">&#9790;</span><span class="theme-toggle-label">Dark</span></button><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-language="fil" aria-label="Filipino" aria-pressed="false">FIL</button></div><span class="live-dot"></span><span>Simulation ready</span><span class="avatar">D</span></div>
       </header>
 
       <div class="page-content">
@@ -61,6 +61,71 @@
             <article class="overview-card card-protein"><div class="card-top"><span class="card-icon">🫘</span><span class="card-more">↗</span></div><div class="card-value" id="protein-summary">0<span> g</span></div><div class="card-title">Protein-rich foods</div><div class="card-foot"><span class="mini-dot coral"></span> Target <strong>17%</strong></div></article>
             <article class="overview-card score-card"><div class="card-top"><span class="card-icon">✳</span><span class="score-tag">MEAL SCORE</span></div><div class="card-value"><span id="overview-score">—</span><span id="score-suffix"> / 100</span></div><div class="card-title">Balance score</div><div class="card-foot" id="score-caption">Add foods to see your score</div></article>
           </div>
+        </section>
+
+        <section class="section-block nutrition-dashboard" id="nutrition-analysis" aria-labelledby="nutrition-dashboard-heading" data-panel="nutrition-analysis" hidden>
+          <div class="section-heading nutrition-title-row">
+            <div><div class="eyebrow">YOUR FOOD DIARY</div><h2 id="nutrition-dashboard-heading">Nutrition analysis</h2><p class="nutrition-intro">See how foods logged in your diary add up across the day and over time.</p></div>
+            <div class="nutrition-date-control"><button class="date-step" id="nutrition-previous-day" type="button" aria-label="Previous day">‹</button><label for="nutrition-date">Showing</label><input id="nutrition-date" type="date"><button class="date-step" id="nutrition-next-day" type="button" aria-label="Next day">›</button></div>
+          </div>
+          <p class="nutrition-error" id="nutrition-error" role="alert" hidden></p>
+          <div class="nutrition-daily-grid" id="nutrition-daily-summary" aria-live="polite"></div>
+
+          <div class="nutrition-two-column section-block">
+            <article class="panel nutrition-panel macro-panel">
+              <div class="nutrition-panel-heading"><div><div class="eyebrow">DAILY PROGRESS</div><h3>Macronutrients</h3></div><span class="muted-caption">Actual vs. your target</span></div>
+              <div id="macro-progress-list" class="macro-progress-list"></div>
+            </article>
+            <article class="panel nutrition-panel insight-panel">
+              <div class="nutrition-panel-heading"><div><div class="eyebrow">A QUICK READ</div><h3>Nutrition insights</h3></div><span class="insight-mark" aria-hidden="true">✦</span></div>
+              <ul id="nutrition-insights" class="nutrition-insights" aria-live="polite"></ul>
+              <p class="nutrition-disclaimer">Tracking prompts are educational and are not medical advice or a health assessment.</p>
+            </article>
+          </div>
+
+          <div class="nutrition-two-column section-block">
+            <article class="panel nutrition-panel micro-panel">
+              <div class="nutrition-panel-heading"><div><div class="eyebrow">FROM YOUR FOOD DATA</div><h3>Fiber &amp; micronutrients</h3></div><span class="muted-caption">Only nutrients available for logged foods</span></div>
+              <div id="micronutrient-list" class="micronutrient-list"></div>
+            </article>
+            <article class="panel nutrition-panel target-panel">
+              <div class="nutrition-panel-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h3>Daily tracking targets</h3></div></div>
+              <p class="target-note">These editable starting goals are for tracking only. Choose values that suit your own plan.</p>
+              <form id="nutrition-target-form" class="nutrition-target-form">
+                <label>Calories <span>kcal</span><input name="calories" type="number" min="500" max="10000" step="1" required></label>
+                <label>Protein <span>g</span><input name="protein" type="number" min="1" max="1000" step="0.1" required></label>
+                <label>Carbohydrates <span>g</span><input name="carbohydrates" type="number" min="1" max="1500" step="0.1" required></label>
+                <label>Fat <span>g</span><input name="fat" type="number" min="1" max="1000" step="0.1" required></label>
+                <label>Fiber <span>g</span><input name="fiber" type="number" min="1" max="300" step="0.1" required></label>
+                <button class="button button-secondary" type="submit">Save targets</button>
+              </form>
+            </article>
+          </div>
+
+          <section class="section-block nutrition-reports" aria-labelledby="nutrition-reports-heading">
+            <div class="section-heading nutrition-report-heading"><div><div class="eyebrow">LOOKING BACK</div><h2 id="nutrition-reports-heading">Nutrition reports</h2></div><div class="period-tabs" role="group" aria-label="Report period"><button type="button" data-nutrition-period="week" aria-pressed="true">Week</button><button type="button" data-nutrition-period="month" aria-pressed="false">Month</button></div></div>
+            <div class="nutrition-report-summary" id="nutrition-period-summary"></div>
+            <article class="panel nutrition-panel trend-panel">
+              <div class="nutrition-panel-heading trend-heading"><div><h3 id="nutrition-trend-title">Daily calorie trend</h3><p id="nutrition-period-label" class="muted-caption"></p></div><div class="trend-controls"><div class="trend-metric-tabs" role="group" aria-label="Trend nutrient"><button type="button" data-trend-metric="calories" aria-pressed="true">Calories</button><button type="button" data-trend-metric="protein" aria-pressed="false">Protein</button><button type="button" data-trend-metric="carbohydrates" aria-pressed="false">Carbs</button><button type="button" data-trend-metric="fat" aria-pressed="false">Fat</button></div><span class="chart-key"><i></i><span id="nutrition-trend-key">Calories</span><i class="target-key"></i> Target</span></div></div>
+              <div id="nutrition-trend-chart" class="nutrition-trend-chart" role="img" aria-label="Daily calories compared with target"></div>
+            </article>
+          </section>
+
+          <section class="section-block diary-section" aria-labelledby="diary-heading">
+            <div class="section-heading"><div><div class="eyebrow">YOUR RECORDS</div><h2 id="diary-heading">Food diary</h2></div><span class="muted-caption">Changes recalculate this dashboard automatically</span></div>
+            <div class="diary-layout">
+              <article class="panel diary-form-panel">
+                <h3>Log a food</h3>
+                <form id="diary-entry-form" class="diary-entry-form">
+                  <label for="diary-food">Food</label><select id="diary-food" name="food_id" required><option value="">Loading foods…</option></select>
+                  <div class="diary-form-row"><label for="diary-grams">Serving size <span>grams</span><input id="diary-grams" name="grams" type="number" min="1" max="5000" step="1" value="100" required></label><label for="diary-meal">Meal<select id="diary-meal" name="meal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option></select></label></div>
+                  <button class="button button-primary" type="submit">Add to diary</button>
+                  <p class="diary-source-note">Food values come from the existing Philippine Food Composition Tables entries per 100 g and are scaled by serving size.</p>
+                </form>
+              </article>
+              <article class="panel diary-records-panel"><div class="diary-records-heading"><h3>Entries for <span id="diary-selected-date"></span></h3><span id="diary-entry-count" class="muted-caption"></span></div><div id="diary-entry-list" class="diary-entry-list"></div></article>
+            </div>
+          </section>
         </section>
 
         <section class="section-block builder-section" id="meal-simulator" aria-labelledby="builder-heading" data-panel="meal-simulator">
@@ -151,8 +216,8 @@
           </div>
         </section>
 
-        <section class="section-block results-section" id="results" aria-labelledby="results-heading" data-panel="results">
-          <div class="section-heading"><div><div class="eyebrow">YOUR SIMULATION</div><h2 id="results-heading">Meal balance results</h2></div><span class="result-status" id="result-status">Ready to analyze</span></div>
+        <section class="section-block results-section" id="results" aria-labelledby="results-heading" data-panel="nutrition-analysis">
+          <div class="section-heading"><div><div class="eyebrow">MEAL SIMULATOR</div><h2 id="results-heading">Meal balance results</h2><p class="nutrition-intro">Results for your current simulator plate. Daily diary totals are shown above.</p></div><span class="result-status" id="result-status">Ready to analyze</span></div>
           <div class="results-grid">
             <article class="panel result-score-panel"><div class="eyebrow">OVERALL BALANCE</div><div class="score-display"><div class="score-ring" id="score-ring"><div><strong id="result-score">—</strong><small>out of 100</small></div></div><div class="score-copy"><h3 id="result-title">Your meal story starts here</h3><p id="result-feedback">Add a few foods to your plate, then analyze your meal to see how the groups compare.</p></div></div><div class="suggestion-box"><span>✦</span><p id="suggestion-text">Tip: try adding foods from each group to explore different plate combinations.</p></div></article>
             <article class="panel distribution-panel"><div class="distribution-head"><div><div class="eyebrow">PLATE DISTRIBUTION</div><h3>Target vs. actual</h3></div><span class="chart-legend"><i class="legend-target"></i> Target <i class="legend-actual"></i> Actual</span></div><div class="distribution-list" id="distribution-list"></div><div class="chart-area"><div class="chart-y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div class="chart" id="chart"><div class="chart-gridlines"><i></i><i></i><i></i><i></i><i></i></div><div class="chart-columns" id="chart-columns"></div></div></div><div class="chart-foot"><span>Food group</span><span>Share of selected food weight</span></div></article>
@@ -212,6 +277,6 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
