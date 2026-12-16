@@ -24,13 +24,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-csa&2)c31)d&)fmj(a1o&9@)-8g$dq&&59tu#6c7c-3)+=ctoo'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = [
+# Include this computer's current Wi-Fi address for phone testing. Keep any
+# additional hosts supplied by the developer environment as well.
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.100.129"]
+ALLOWED_HOSTS.extend(
     host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
-]
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if host.strip() and host.strip() not in ALLOWED_HOSTS
+)
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
